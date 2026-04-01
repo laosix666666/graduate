@@ -1,0 +1,38 @@
+<view class="tap" bind:tap="startconnect">蓝牙</view>
+<view class="allContent" wx:if="{{connectStatus == ''}}">
+	<view>点击蓝牙连接</view>
+</view>
+<view class="allContent" wx:elif="{{connectStatus == '未找到设备'}}">
+	<view>无法连接</view>
+	<view>请尝试在手机设置中重启蓝牙</view>
+</view>
+<view class="allContent" wx:elif="{{connectStatus == '正在连接中'}}">
+	<view>蓝牙自动配对中...</view>
+	<view>请将手机贴近</view>
+</view>
+<view class="allContent" wx:elif="{{connectStatus == '蓝牙已连接'}}">
+	<view>连接成功</view>
+</view>
+
+<view class="tap" bind:tap="gotocommunication">蓝牙通信</view>
+
+<view class="bluespan">
+  <view>发送：</view>
+  <input
+    class="weui-input"
+    placeholder="请输入要发送的内容"
+    value="{{sendText}}"
+    bindinput="onInputChange"
+  />
+  <view class="btn" bindtap="writedata">发送</view>
+</view>
+
+<view class="bluespan" style="flex-direction: column;">
+	<view>响应：{{respond.length}}</view>
+	<view class="scrollline">
+		<view wx:for="{{respond}}" wx:key="index">{{item}}</view>
+	</view>
+</view>
+
+<view class="tap2" bind:tap="closeblue">关闭</view>
+

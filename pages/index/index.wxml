@@ -1,0 +1,167 @@
+<view class="page-container {{theme}}">
+  <!-- 1. 顶部导航栏 (自定义) -->
+  <view class="nav-bar">
+    <view class="nav-title" aria-label="SmartRing 控制面板">SmartRing</view>
+    <view class="status-indicator {{connected ? 'online' : 'offline'}}">
+      <view class="dot"></view>
+      <text>{{connected || '未连接'}}</text>
+    </view>
+  </view>
+
+  <!-- 2. 轮播图区域 (SEO: alt属性) -->
+  <swiper class="banner-swiper" indicator-dots autoplay circular interval="3000" indicator-active-color="#1890ff">
+    <swiper-item wx:for="{{banners}}" wx:key="id">
+      <view class="banner-item">
+        <image src="{{item.url}}" mode="aspectFill" lazy-load class="banner-img" aria-label="{{item.title}}"></image>
+        <view class="banner-mask">
+          <text class="banner-title">{{item.title}}</text>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <!-- 3. 加载状态与异常处理 -->
+  <view class="loading-overlay" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>正在加载...</text>
+  </view>
+
+  <view class="error-view" wx:if="{{error}}">
+    <icon type="warn" size="48"></icon>
+    <text>{{error}}</text>
+    <button class="retry-btn" bindtap="initPage">重试</button>
+  </view>
+
+  <!-- 4. 动态数据选项卡 -->
+  <view class="tab-section">
+    <view class="tab-header">
+      <view class="tab-item {{activeTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">控制</view>
+      <view class="tab-item {{activeTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">产品</view>
+    </view>
+
+    <!-- 控制面板 (原有功能优化) -->
+    <view class="tab-content" hidden="{{activeTab !== 0}}">
+      <view class="card-grid">
+        <view class="card" hover-class="card-hover" bindtap="syncTime">
+          <text class="card-icon">🕒</text>
+          <text class="card-label">同步时间</text>
+          <text class="card-val">{{ringTime || '--'}}</text>
+        </view>
+        <view class="card" hover-class="card-hover" bindtap="getBattery">
+          <text class="card-icon">🔋</text>
+          <text class="card-label">设备电量</text>
+          <text class="card-val">{{batteryLevel || '--'}}</text>
+        </view>
+        <view class="card {{hrStatus}}" hover-class="card-hover" bindtap="measureHeartRate">
+          <view class="card-status-badge" wx:if="{{hrStatus !== 'ready'}}">{{hrTip}}</view>
+          <text class="card-icon {{hrStatus === 'detecting' ? 'beating' : ''}}">❤️</text>
+          <text class="card-label">心率检测</text>
+          <text class="card-val">{{heartRate}} bpm</text>
+        </view>
+        <view class="card {{oxStatus}}" hover-class="card-hover" bindtap="measureBloodOxygen">
+          <view class="card-status-badge" wx:if="{{oxStatus !== 'ready'}}">{{oxTip}}</view>
+          <text class="card-icon {{oxStatus === 'detecting' ? 'beating' : ''}}">🩸</text>
+          <text class="card-label">血氧饱和度</text>
+          <text class="card-val">{{oxygen}}%</text>
+        </view>
+        <view class="card" hover-class="card-hover" bindtap="measureTemperature">
+          <text class="card-icon">🌡️</text>
+          <text class="card-label">体温检测</text>
+          <text class="card-val">{{TempTest}} ℃</text>
+        </view>
+      </view>
+
+      <!-- 健康报告卡片 -->
+      <view class="report-card slide-up" wx:if="{{heartRate !== '--'}}">
+        <view class="report-header">健康分析摘要</view>
+        <view class="report-body">
+          <view class="report-item">
+            <text>HRV指数</text>
+            <text class="bold">{{hrv}} ms</text>
+          </view>
+          <view class="report-item">
+            <text>压力指数</text>
+            <text class="bold">{{stress}}</text>
+          </view>
+          <view class="report-item">
+            <text>环境温度</text>
+            <text class="bold">{{temperature}} ℃</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 产品展示 (新增模块) -->
+    <view class="tab-content" hidden="{{activeTab !== 1}}">
+      <view class="product-list">
+        <view class="product-item" wx:for="{{products}}" wx:key="id" hover-class="item-hover" bindtap="openDetail" data-id="{{item.id}}">
+          <view class="product-icon">{{item.icon}}</view>
+          <view class="product-info">
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-desc">{{item.desc}}</text>
+            <text class="product-price">¥{{item.price}}</text>
+          </view>
+          <button class="buy-btn" size="mini" catchtap="openDetail" data-id="{{item.id}}">详情</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 6. 产品详情弹窗 (修复交互逻辑的核心) -->
+  <view class="modal-mask {{showDetail ? 'show' : ''}}" bindtap="closeDetail">
+    <view class="modal-content {{showDetail ? 'slide-up' : ''}}" catchtap="true">
+      <view class="modal-header">
+        <image class="modal-product-icon" src="{{currentProduct.icon}}"></image>
+        <view class="modal-title-box">
+          <text class="modal-price">¥{{currentProduct.price}}</text>
+          <text class="modal-stock">库存充足</text>
+          <text class="modal-selected">已选：{{selectedSpec}}，{{buyCount}}件</text>
+        </view>
+        <view class="close-icon" bindtap="closeDetail">×</view>
+      </view>
+
+      <view class="modal-body">
+        <!-- 规格选择 -->
+        <view class="spec-section">
+          <view class="section-title">选择颜色</view>
+          <view class="spec-list">
+            <view 
+              wx:for="{{specs}}" 
+              wx:key="*this" 
+              class="spec-item {{selectedSpec === item ? 'active' : ''}}" 
+              bindtap="handleSpecSelect" 
+              data-spec="{{item}}"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <!-- 数量选择 -->
+        <view class="count-section">
+          <view class="section-title">购买数量</view>
+          <view class="count-stepper">
+            <view class="stepper-btn minus {{buyCount <= 1 ? 'disabled' : ''}}" bindtap="handleCountChange" data-delta="-1">-</view>
+            <input class="stepper-input" type="number" value="{{buyCount}}" disabled />
+            <view class="stepper-btn plus" bindtap="handleCountChange" data-delta="1">+</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="cart-btn" bindtap="handleAddToCart">加入购物车</button>
+        <button class="buy-now-btn" bindtap="handleAddToCart">立即购买</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 7. 页脚区域 (SEO & 信息展示) -->
+  <view class="footer">
+    <view class="footer-links">
+      <text>隐私政策</text>
+      <text>|</text>
+      <text>使用说明</text>
+      <text>|</text>
+      <text>关于我们</text>
+    </view>
+    <view class="copyright">© 2026 SmartRing Inc. All rights reserved.</view>
+  </view>
+</view>

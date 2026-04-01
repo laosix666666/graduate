@@ -1,0 +1,39 @@
+<view class="container">
+  <!-- 已登录状态 -->
+  <view wx:if="{{isLogin}}" class="user-info-section">
+    <image class="avatar" src="{{userInfo.avatarUrl || '/images/my.png'}}"></image>
+    <view class="nickname">{{userInfo.nickName || '用户'}}</view>
+    <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+
+  <!-- 未登录状态 -->
+  <view wx:else class="auth-section">
+    <view class="logo-box">
+      <image class="logo" src="/images/my.png"></image>
+      <text class="title">欢迎注册登录</text>
+    </view>
+    
+    <view class="input-group">
+      <input 
+        class="input-item" 
+        placeholder="请输入用户名" 
+        bindinput="handleInputChange" 
+        data-field="username"
+        value="{{username}}"
+      />
+      <input 
+        class="input-item" 
+        placeholder="请输入密码" 
+        password 
+        bindinput="handleInputChange" 
+        data-field="password"
+        value="{{password}}"
+      />
+    </view>
+
+    <view class="btn-group">
+      <button class="primary-btn" bindtap="handleLogin">登录</button>
+      <button class="secondary-btn" bindtap="handleRegister">注册</button>
+    </view>
+  </view>
+</view>

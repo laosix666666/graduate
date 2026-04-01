@@ -1,0 +1,76 @@
+<!-- 1. 顶部品牌与状态栏 -->
+<view class="ring-status-bar">
+  <view class="brand-logo">
+    <view class="ring-icon"></view>
+    <text class="brand-name">SmartRing</text>
+  </view>
+  
+  <view class="status-indicators">
+    <!-- 连接状态点 -->
+    <view class="status-dot {{ringStatus}}"></view>
+    <text class="status-text">{{ringStatus === 'disconnected' ? '未连接' : ringStatus === 'connecting' ? '正在连接' : ringStatus === 'detecting' ? '检测中' : '已连接'}}</text>
+    
+    <!-- 电量显示 -->
+    <!-- <view class="battery-box">
+      <view class="battery-level" style="width:{{batteryLevel}}%"></view>
+      <text class="battery-text">{{batteryLevel}}%</text>
+    </view> -->
+  </view>
+</view>
+
+<!-- 2. 检测进度指示器 (仅检测中或完成时显示) -->
+<view class="detection-container" wx:if="{{ringStatus === 'detecting' || ringStatus === 'completed'}}">
+  <view class="progress-info">
+    <text>{{ringStatus === 'detecting' ? '检测进度' : '检测已完成'}}</text>
+    <text>{{detectionProgress}}%</text>
+  </view>
+  <!-- <view class="progress-bar-bg">
+    <view class="progress-bar-fill" style="width:{{detectionProgress}}%"></view>
+  </view> -->
+  <view class="detection-tip" wx:if="{{ringStatus === 'detecting'}}">请保持手指静止，正在采集生理信号...</view>
+</view>
+
+<!-- 3. 功能操作区 -->
+<view class="action-grid">
+  <view class="action-card" bindtap="startconnect" hover-class="card-hover">
+    <view class="icon-circle primary">
+      <image src="/images/home.png" class="card-icon"></image>
+    </view>
+    <text>搜索连接</text>
+  </view>
+
+  <view class="action-card {{ (ringStatus !== 'connected' && ringStatus !== 'completed') ? 'disabled' : '' }}" bindtap="startDetection" hover-class="card-hover">
+    <view class="icon-circle warning">
+      <view class="detect-icon"></view>
+    </view>
+    <text>准备检测</text>
+  </view>
+
+  <view class="action-card" bindtap="gotocommunication" hover-class="card-hover">
+    <view class="icon-circle info">
+      <view class="msg-icon"></view>
+    </view>
+    <text>开始检测</text>
+  </view>
+
+  <view class="action-card danger" bindtap="closeblue" hover-class="card-hover">
+    <view class="icon-circle danger">
+      <view class="close-icon"></view>
+    </view>
+    <text>断开设备</text>
+  </view>
+</view>
+
+<!-- 4. 数据响应面板 -->
+<!-- <view class="response-panel" wx:if="{{respond.length > 0}}">
+  <view class="panel-header">
+    <text>实时数据反馈</text>
+    <view class="badge">{{respond.length}}</view>
+  </view>
+  <scroll-view scroll-y class="panel-body" enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{respond}}" wx:key="index" class="data-row slide-up">
+      <text class="data-time">{{index + 1}}</text>
+      <text class="data-content">{{item}}</text>
+    </view>
+  </scroll-view>
+</view> -->

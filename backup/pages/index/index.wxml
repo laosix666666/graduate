@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="title">智能戒指控制面板</view>
+
+  <view class="btn-list">
+    <view class="btn-item">
+      <button bindtap="syncTime">🕒 同步时间</button>
+      <text class="result">{{isSyncTime}}</text>
+    </view>
+    <view class="btn-item">
+      <button bindtap="getTime">🕒 获取时间</button>
+      <text class="result">{{ringTime}}</text>
+    </view>
+    <view class="btn-item">
+      <button bindtap="getBattery">🔋 获取电量</button>
+      <text class="result">{{batteryLevel}}</text>
+    </view>
+    <view class="btn-item">
+      <button bindtap="getBatteryState">🔋 获取充电状态</button>
+      <text class="result">{{batteryState}}</text>
+    </view>
+    <view class="btn-item">
+      <button bindtap="measureHeartRate">❤️ 检测心率</button>
+    </view>
+    <view>
+        <view>佩戴状态：{{wearStatusText}}</view>
+        <view>心率：{{heartRate}} bpm</view>
+        <view>HRV：{{hrv}} ms</view>
+        <view>压力指数：{{stress}}</view>
+        <view>温度：{{temperature}} ℃</view>
+      </view>
+    <view class="btn-item">
+      <button bindtap="measureBloodOxygen">🩸 获取血氧</button>
+    </view>
+    <view>
+        <view>佩戴状态：{{oxygenWearStatusText}}</view>
+        <view>心率：{{oxygenHeartRate}} bpm</view>
+        <view>血氧：{{oxygen}} ms</view>
+        <view>温度：{{oxygenTemperature}} ℃</view>
+      </view>
+    <view class="btn-item">
+      <button bindtap="measureTemperature">🌡️ 体温检测</button>
+    </view>
+    <view>
+        <view>测量状态：{{StatusText}}</view>
+        <view>温度：{{TempTest}} ℃</view>
+      </view>
+  </view>
+  <view class="status">
+    <text>连接状态: {{connected}}</text>
+  </view>
+</view>
+

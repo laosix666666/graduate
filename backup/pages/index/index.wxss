@@ -1,0 +1,34 @@
+.container {
+  padding: 20rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.btn-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result {
+  margin-left: 20rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.status {
+  margin-top: 40rpx;
+  text-align: center;
+  color: #666;
+}
+
